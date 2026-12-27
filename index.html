@@ -441,7 +441,7 @@ addEventListener("resize",fitNames);
 // ---- Toplam ----
 function totals(){
   let vol=0,billed=0,kg=0,cnt=0,sum=0;const rows=[];
-  LS().forEach(x=>{const c=calc(x);if(!c.ok)return;const t=unitPrice(c.billed)*c.q;
+  LS().forEach(x=>{const c=calc(x);if(!c.vol)return;const t=unitPrice(c.billed)*c.q;
     vol+=c.vol*c.q;kg+=c.kg*c.q;cnt+=c.q;billed+=c.billed*c.q;sum+=t;rows.push({n:x.name||"Özel koli",q:c.q,b:c.billed,t})});
   const zn=`${S.city} (${ZONES[zone()]}) · ${S.mode==="palet"?"Palet":"Koli, "+(S.list==="revize"?"yeni liste":"mevcut liste")}`;
   $("#total").innerHTML=`<div class="sub">Tahmini tutar · ${esc(zn)}</div>
@@ -456,7 +456,7 @@ function totals(){
     <button class="copy" id="cp">📋 Sonucu kopyala</button>`;
   $("#mbS").textContent=`${cnt} ${U()} · ${fmt(billed)} desi · ${ZONES[zone()]}`;$("#mbT").textContent=tl(sum);barState();
   $("#cp").onclick=async()=>{
-    const t=[zn,...rows.map(r=>`${r.q} × ${r.n} (${r.b} desi): ${tl(r.t)}`),`Toplam: ${cnt} koli, ${fmt(billed)} desi, ${fmt(kg)} kg, ${fmt(vol/1e6,3)} m³`,`Tutar: ${tl(sum)}`].join("\n");
+    const t=[zn,...rows.map(r=>`${r.q} × ${r.n} (${r.b} desi): ${tl(r.t)}`),`Toplam: ${cnt} ${U()}, ${fmt(billed)} desi, ${fmt(kg)} kg, ${fmt(vol/1e6,3)} m³`,`Tutar: ${tl(sum)}`].join("\n");
     try{await navigator.clipboard.writeText(t);toast("Kopyalandı ✓")}catch(e){toast("Kopyalanamadı")}
   };
 }
@@ -508,7 +508,7 @@ $("#mode").addEventListener("click",e=>{if(e.target.dataset.m){S.mode=e.target.d
 $("#list").onchange=e=>{S.list=e.target.value;renderAll();save()};
 $("#div").onchange=e=>{S.div=+e.target.value;renderAll();save()};
 $("#city").onchange=e=>{if(e.target.value){S.city=e.target.value;renderAll();save()}};
-$("#q").oninput=()=>{const l=filteredCities();if(l.length&&!l.some(c=>c.n===S.city))S.city=l[0].n;fillCities();renderLines();renderTable();totals();save()};
+$("#q").oninput=()=>{const l=filteredCities();const k=fold($("#q").value.trim()),b=l.find(c=>k&&fold(c.n).startsWith(k));if(b&&!fold(S.city).startsWith(k))S.city=b.n;else if(l.length&&!l.some(c=>c.n===S.city))S.city=l[0].n;fillCities();renderLines();renderTable();totals();save()};
 
 // ---- Katalog penceresi ----
 let editId=null;
