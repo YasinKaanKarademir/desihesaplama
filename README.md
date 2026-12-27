@@ -1,16 +1,19 @@
 # Desi Hesaplama
 
-Koli ve palet için desi / hacim / ağırlık hesaplayan mobil uygulama (CEVA fiyat listesi ve il bazında bölge dağılımı ile).
+Tarayıcıda çalışan desi, hacim ve kargo tutarı hesaplama sitesi. Kurulum gerekmez, telefonda ve bilgisayarda aynı sayfa açılır.
 
-- `index.html`: web uygulaması (tarayıcıda doğrudan açılır)
+1. **Nereye?** Varış şehrini yaz, bölgesi kendiliğinden bulunur.
+2. **Ne gönderiyorsun?** Hazır koliyi ya da palet ölçüsünü seç, adedi + ve − ile ayarla.
+3. **Sonuç:** Desi, ağırlık, hacim ve tutar anında çıkar. Kopyala ya da WhatsApp ile gönder.
+
+## Dosyalar
+
+- `index.html`: sitenin tamamı
 - `three.min.js`: 3D depo sahnesi için three.js r147 (MIT lisansı). `index.html` ile aynı klasörde durmalıdır
-- `app/`: aynı sayfayı WebView ile saran Android projesi
-- `.github/workflows/build.yml`: GitHub Actions ile APK derler (Actions sekmesi → Build APK → Artifacts)
+- `Desi Hesaplama Baslat.bat` / `.command`: siteyi bilgisayarda internetsiz açmak için
 
-## Bilgisayarda açma
+## Yayınlama
 
-1. GitHub'da **Code → Download ZIP** ile indir ve klasöre çıkar.
-2. Windows'ta **`Desi Hesaplama Baslat.bat`** dosyasına çift tıkla. Program, Edge veya Chrome varsa ayrı bir uygulama penceresinde, yoksa varsayılan tarayıcında açılır.
-3. Mac'te **`Desi Hesaplama Baslat.command`** dosyasına çift tıkla.
+Statik bir sitedir, derleme gerekmez. GitHub Pages için: **Settings → Pages → Deploy from a branch → main / (root) → Save**.
 
-Başlatma dosyası `index.html` ile aynı klasörde durmalıdır. İnternet gerekmez.
+Önceki Android sürümü (v2.0) **Releases** sayfasında durur, artık güncellenmez.

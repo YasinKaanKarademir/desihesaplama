@@ -1,4 +1,1 @@
-build/
-.gradle/
-local.properties
-*.apk
+.DS_Store
