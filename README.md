@@ -9,7 +9,7 @@ Tarayıcıda çalışan desi, hacim ve kargo tutarı hesaplama sitesi. Kurulum g
 ## Dosyalar
 
 - `index.html`: sitenin tamamı
-- `three.min.js`: 3D depo sahnesi için three.js r147 (MIT lisansı). `index.html` ile aynı klasörde durmalıdır
+- `three.min.js`: yükün 3D görünümü için three.js r147 (MIT lisansı). `index.html` ile aynı klasörde durmalıdır
 - `Desi Hesaplama Baslat.bat` / `.command`: siteyi bilgisayarda internetsiz açmak için
 
 ## Yayınlama
