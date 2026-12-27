@@ -317,14 +317,16 @@ const ALL=CZ.flatMap((a,z)=>a.map(n=>({n,z}))).sort((a,b)=>a.n.localeCompare(b.n
 // ---- Durum ----
 let S={mode:"koli",list:"revize",city:"İstanbul (Avrupa)",div:3000,lines:[]};
 let P=defaultProducts();
-try{const s=JSON.parse(localStorage.getItem("desi3")||"null");if(s)S=Object.assign(S,s)}catch(e){}
-try{const p=JSON.parse(localStorage.getItem("desi_urunler")||"null");if(Array.isArray(p)&&p.length)P=p}catch(e){}
+// Dosyadan açılan sayfada tarayıcı kaydı bazen geç okur; o durumda sekmedeki yedek kullanılır
+let yedek=null;try{const y=(history.state||{}).desi,k=JSON.parse(localStorage.getItem("desi3")||"null");if(y&&(!k||(y.S.t||0)>(k.t||0)))yedek=y}catch(e){}
+try{const s=yedek?yedek.S:JSON.parse(localStorage.getItem("desi3")||"null");if(s)S=Object.assign(S,s)}catch(e){}
+try{const p=yedek?yedek.P:JSON.parse(localStorage.getItem("desi_urunler")||"null");if(Array.isArray(p)&&p.length)P=p}catch(e){}
 if(!Array.isArray(S.lines))S.lines=[];
 if(!Array.isArray(S.plines))S.plines=[];
 const pal=()=>S.mode==="palet", LS=()=>pal()?S.plines:S.lines, U=()=>pal()?"palet":"koli";
 // Palet tipleri (en × boy cm); yükseklik ve ağırlık elle girilir
 const PALETS=[[120,100],[80,100],[120,120],[60,80]].map(([w,l],i)=>({id:"pal"+(i+1),name:`Palet ${w}×${l} cm`,w,l}));
-function save(){try{localStorage.setItem("desi3",JSON.stringify(S));localStorage.setItem("desi_urunler",JSON.stringify(P))}catch(e){}}
+function save(){S.t=Date.now();try{history.replaceState({desi:JSON.parse(JSON.stringify({S,P}))},"")}catch(e){}try{localStorage.setItem("desi3",JSON.stringify(S));localStorage.setItem("desi_urunler",JSON.stringify(P))}catch(e){}}
 
 const zone=()=>{const c=ALL.find(c=>c.n===S.city);return c?c.z:0};
 const listKey=()=>S.mode==="palet"?"revize":S.list;
