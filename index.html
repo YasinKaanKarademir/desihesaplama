@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Desi Hesaplama</title>
 <meta name="robots" content="noindex">
-<meta name="claude:search" content="Tarayıcıda çalışan sade kargo desi hesaplama sayfası. Solda varış şehri ile koli veya palet seçilir, sağda gönderi listesi ve tutar durur; desi, hacim ve fiyat listesine göre tutar anında çıkar, kopyalanır ya da WhatsApp ile paylaşılır. Küçük bir 3D kutu yükün palette duruşunu gösterir. Volumetric weight and shipping cost calculator.">
+<meta name="claude:search" content="Tarayıcıda çalışan sade kargo desi hesaplama sayfası. Solda varış şehri ile koli veya palet seçilir, sağda gönderi listesi ve tutar durur; desi, hacim ve fiyat listesine göre tutar anında çıkar, kopyalanır ya da WhatsApp ile paylaşılır. Arka planda soluk 3D kutular vardır, küçük bir 3D pencere yükün palette duruşunu gösterir. Volumetric weight and shipping cost calculator.">
 <script>(()=>{const d=document.documentElement,m=matchMedia("(prefers-color-scheme:dark)"),f=()=>{d.dataset.theme=m.matches?"dark":"light"};if(!d.dataset.theme){f();m.addEventListener&&m.addEventListener("change",f)}})()</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..800&display=swap" media="print" onload="this.media='all'">
 <style>
@@ -17,11 +17,30 @@
   --pri:#4cc9ba;--pri2:#1d413f;--on:#06211e;--tot:#0f423f;--blue:#7dbcf0;--need:#ffc46b;--needbg:#3a2c10;--danger:#ff9470}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html{scroll-padding-top:70px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+html{background:var(--bg)}body{margin:0;color:var(--ink);font:16px/1.45 Figtree,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
 button,select,input{font:inherit}button,select{cursor:pointer}
 :focus-visible{outline:2px solid var(--pri);outline-offset:2px}
 [hidden]{display:none!important}
 h1,h2,h3{line-height:1.2;margin:0}
+
+/* Arka planda soluk, hareketsiz 3D kutular */
+:root{--a1:#dbe6e7;--a2:#cddbdd;--a3:#e9f0f1;--a4:#c3dcd9;--k1:#ecdfcd;--k2:#e1d0b9;--k3:#f5ecdf;--k4:#dcc3a2;--gl:#e4eaec}
+:root[data-theme=dark]{--a1:#1c2c31;--a2:#17252a;--a3:#23363c;--a4:#234544;--k1:#2f2b24;--k2:#27241e;--k3:#39342b;--k4:#4a3f2e;--gl:#0c1416}
+#arka{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+#arka svg{position:absolute;overflow:visible}#arka polygon{stroke-width:2.5;stroke-linejoin:round}
+.gl{fill:var(--gl)}
+.g1{fill:var(--a1);stroke:var(--a1)}.g2{fill:var(--a2);stroke:var(--a2)}.g3{fill:var(--a3);stroke:var(--a3)}.g4{fill:var(--a4);stroke:none}
+.k .g1{fill:var(--k1);stroke:var(--k1)}.k .g2{fill:var(--k2);stroke:var(--k2)}.k .g3{fill:var(--k3);stroke:var(--k3)}.k .g4{fill:var(--k4)}
+.s1{width:150px;right:10px;top:62px}.s2{width:84px;right:158px;top:64px}
+.s3,.s5{display:none}.s4{width:150px;left:-62px;bottom:16%}.s6{width:150px;right:-58px;bottom:3%}
+.slogan{margin:0;height:58px;display:flex;align-items:center;font-size:17px;font-weight:600;max-width:58%;line-height:1.3}
+@media(max-width:480px){.s2{display:none}.s1{width:128px}}
+@media(min-width:960px){
+  .s1{width:300px;right:max(-90px,calc(50vw - 860px));top:auto;bottom:24px}.s2{width:190px;left:max(-88px,calc(50vw - 880px));right:auto;top:110px}
+  .s3{display:block;width:250px;left:max(-120px,calc(50vw - 930px));bottom:60px}.s4{width:170px;left:auto;right:max(-84px,calc(50vw - 850px));top:150px;bottom:auto}
+  .s5{display:block;width:210px;right:calc(50vw - 330px);top:58px}.s6{width:120px;right:calc(50vw - 480px);top:58px;bottom:auto}
+  .slogan{height:52px;margin-top:-6px;font-size:18px}
+}
 
 /* Üst çubuk */
 .top{position:sticky;top:0;z-index:15;background:var(--card);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
@@ -161,9 +180,9 @@ body.hasbar #toast{bottom:calc(88px + env(safe-area-inset-bottom))}
   .wrap{padding:18px 24px 36px}
   .layout{grid-template-columns:minmax(0,1fr) 430px;grid-template-rows:auto 1fr;gap:16px 18px;align-items:start}
   .layout>div{gap:16px}.sag{grid-column:2;grid-row:1/3;position:sticky;top:76px}
-  #sGonderi{display:flex;flex-direction:column;max-height:calc(100vh - 94px)}
+  #sGonderi{display:flex;flex-direction:column;max-height:calc(100vh - 140px)}
   #lines{overflow:auto;flex:1 1 auto}.total,#sGonderi .ct{flex:none}
-  .plist{max-height:max(330px,calc(100vh - 480px))}
+  .plist{max-height:max(330px,calc(100vh - 526px))}
   #mbar{display:none}body.hasbar .wrap{padding-bottom:36px}body.hasbar #toast{bottom:20px}
 }
 @media(min-width:1180px){.plist{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px}.prod:nth-child(2){border-top:0}}
@@ -171,12 +190,13 @@ body.hasbar #toast{bottom:calc(88px + env(safe-area-inset-bottom))}
 </style>
 </head>
 <body>
+<div id="arka" aria-hidden="true"><svg class="s1" viewBox="0 0 300 260"><ellipse class="gl" cx="150" cy="190" rx="140" ry="66"/><g class="k"><polygon class="g1" points="196.0,206.0 270.5,163.0 270.5,91.0 196.0,134.0"/><polygon class="g2" points="196.0,206.0 121.5,163.0 121.5,91.0 196.0,134.0"/><polygon class="g3" points="196.0,134.0 270.5,91.0 196.0,48.0 121.5,91.0"/><polygon class="g4" points="227.3,115.9 239.2,109.1 164.7,66.1 152.8,72.9"/><polygon class="g4" points="227.3,115.9 239.2,109.1 239.2,129.2 227.3,136.1"/></g><g class=""><polygon class="g1" points="104.0,206.0 178.5,163.0 178.5,91.0 104.0,134.0"/><polygon class="g2" points="104.0,206.0 29.5,163.0 29.5,91.0 104.0,134.0"/><polygon class="g3" points="104.0,134.0 178.5,91.0 104.0,48.0 29.5,91.0"/><polygon class="g4" points="135.3,115.9 147.2,109.1 72.7,66.1 60.8,72.9"/><polygon class="g4" points="135.3,115.9 147.2,109.1 147.2,129.2 135.3,136.1"/></g><g class="k"><polygon class="g1" points="150.0,232.0 224.5,189.0 224.5,117.0 150.0,160.0"/><polygon class="g2" points="150.0,232.0 75.5,189.0 75.5,117.0 150.0,160.0"/><polygon class="g3" points="150.0,160.0 224.5,117.0 150.0,74.0 75.5,117.0"/><polygon class="g4" points="181.3,141.9 193.2,135.1 118.7,92.1 106.8,98.9"/><polygon class="g4" points="181.3,141.9 193.2,135.1 193.2,155.2 181.3,162.1"/></g><g class=""><polygon class="g1" points="150.0,160.0 214.1,123.0 214.1,67.0 150.0,104.0"/><polygon class="g2" points="150.0,160.0 85.9,123.0 85.9,67.0 150.0,104.0"/><polygon class="g3" points="150.0,104.0 214.1,67.0 150.0,30.0 85.9,67.0"/><polygon class="g4" points="176.9,88.5 187.2,82.5 123.1,45.5 112.8,51.5"/><polygon class="g4" points="176.9,88.5 187.2,82.5 187.2,98.2 176.9,104.1"/></g></svg><svg class="s2" viewBox="0 0 200 200"><ellipse class="gl" cx="100" cy="140" rx="96" ry="48"/><g class=""><polygon class="g1" points="100.0,182.0 179.7,136.0 179.7,58.0 100.0,104.0"/><polygon class="g2" points="100.0,182.0 20.3,136.0 20.3,58.0 100.0,104.0"/><polygon class="g3" points="100.0,104.0 179.7,58.0 100.0,12.0 20.3,58.0"/><polygon class="g4" points="133.5,84.7 146.2,77.3 66.5,31.3 53.8,38.7"/><polygon class="g4" points="133.5,84.7 146.2,77.3 146.2,99.2 133.5,106.5"/></g></svg><svg class="s3" viewBox="0 0 240 170"><ellipse class="gl" cx="122" cy="104" rx="112" ry="56"/><g class="k"><polygon class="g1" points="108.0,156.0 220.6,91.0 220.6,57.0 108.0,122.0"/><polygon class="g2" points="108.0,156.0 24.9,108.0 24.9,74.0 108.0,122.0"/><polygon class="g3" points="108.0,122.0 220.6,57.0 137.4,9.0 24.9,74.0"/><polygon class="g4" points="155.3,94.7 173.3,84.3 90.2,36.3 72.1,46.7"/><polygon class="g4" points="155.3,94.7 173.3,84.3 173.3,93.8 155.3,104.2"/></g></svg><svg class="s4" viewBox="0 0 200 200"><ellipse class="gl" cx="100" cy="140" rx="96" ry="48"/><g class="k"><polygon class="g1" points="100.0,182.0 179.7,136.0 179.7,58.0 100.0,104.0"/><polygon class="g2" points="100.0,182.0 20.3,136.0 20.3,58.0 100.0,104.0"/><polygon class="g3" points="100.0,104.0 179.7,58.0 100.0,12.0 20.3,58.0"/><polygon class="g4" points="133.5,84.7 146.2,77.3 66.5,31.3 53.8,38.7"/><polygon class="g4" points="133.5,84.7 146.2,77.3 146.2,99.2 133.5,106.5"/></g></svg><svg class="s5" viewBox="0 0 240 170"><ellipse class="gl" cx="122" cy="104" rx="112" ry="56"/><g class=""><polygon class="g1" points="108.0,156.0 220.6,91.0 220.6,57.0 108.0,122.0"/><polygon class="g2" points="108.0,156.0 24.9,108.0 24.9,74.0 108.0,122.0"/><polygon class="g3" points="108.0,122.0 220.6,57.0 137.4,9.0 24.9,74.0"/><polygon class="g4" points="155.3,94.7 173.3,84.3 90.2,36.3 72.1,46.7"/><polygon class="g4" points="155.3,94.7 173.3,84.3 173.3,93.8 155.3,104.2"/></g></svg><svg class="s6" viewBox="0 0 200 200"><ellipse class="gl" cx="100" cy="140" rx="96" ry="48"/><g class=""><polygon class="g1" points="100.0,182.0 179.7,136.0 179.7,58.0 100.0,104.0"/><polygon class="g2" points="100.0,182.0 20.3,136.0 20.3,58.0 100.0,104.0"/><polygon class="g3" points="100.0,104.0 179.7,58.0 100.0,12.0 20.3,58.0"/><polygon class="g4" points="133.5,84.7 146.2,77.3 66.5,31.3 53.8,38.7"/><polygon class="g4" points="133.5,84.7 146.2,77.3 146.2,99.2 133.5,106.5"/></g></svg></div>
 <header class="top"><div>
   <h1><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#0b756d"/><path d="M18 7l10 5-10 5-10-5z" fill="#f3cf9c"/><path d="M8 12l10 5v12L8 24z" fill="#dba066"/><path d="M28 12l-10 5v12l10-5z" fill="#bb8045"/></svg>Desi Hesaplama</h1>
   <button class="btn" id="openCat">Ürünleri düzenle</button>
 </div></header>
 
-<main class="wrap"><div class="layout">
+<main class="wrap"><p class="slogan">Şehri seç, ürünü ekle, tutarı gör.</p><div class="layout">
   <div>
     <section class="card" id="sSehir">
       <div class="ct"><h2>Varış şehri</h2></div>
