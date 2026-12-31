@@ -203,12 +203,8 @@ body.hasbar #toast{bottom:calc(90px + env(safe-area-inset-bottom))}
           <select id="city" style="margin-top:6px"></select>
           <div class="hint" id="zinfo"></div>
         </div>
-        <div class="row r2 sp">
-          <div id="listRow"><label>Fiyat listesi</label>
-            <select id="list"><option value="y2027">2027 fiyatı</option><option value="y2026">2026 fiyatı</option></select></div>
-          <div><label>Desi böleni</label>
-            <select id="div"><option value="3000">3000 (kara)</option><option value="5000">5000</option><option value="6000">6000</option></select></div>
-        </div>
+        <div class="sp"><div><label>Desi böleni</label>
+            <select id="div"><option value="3000">3000 (kara)</option><option value="5000">5000</option><option value="6000">6000</option></select></div></div>
       </div>
 
       <div class="card">
@@ -299,14 +295,9 @@ function icon(n){n=fold(n);return /krem/.test(n)?"🧴":/cam suyu/.test(n)?"🧊
 // ---- CEVA fiyat listesi ----
 const ZONES=["Şehiriçi","Yakın","Kısa","Orta","Uzun"];
 const ZKM=["İstanbul içi","0-350 km","351-600 km","601-900 km","901 km ve üzeri"];
-// 2027 listesi: CEVA yazısı 28.12.2026, revize oranı %20,44, 01.01.2027'den itibaren
-const KOLI={
-  y2027:{t:[[334.64,334.64,334.64,334.64,418.13],[390.23,390.23,390.23,410.6,472.37],[554.66,554.66,554.66,574.58,792.05]],f:28.77},
-  y2026:{t:[[277.85,277.85,277.85,277.85,347.17],[324,324,324,340.92,392.2],[460.53,460.53,460.53,477.07,657.63]],f:23.89}
-};
-const PALET={y2027:[11.38,11.55,13.48,16.04,17.64],y2026:[9.45,9.59,11.19,13.32,14.65]};
-const LISTE={y2027:"2027 fiyatı",y2026:"2026 fiyatı"},GECERLI={y2027:"1 Ocak 2027'den itibaren geçerli",y2026:"31 Aralık 2026'ya kadar geçerli"};
-const bugunListe=()=>new Date()>=new Date(2027,0,1)?"y2027":"y2026";
+// CEVA yazısı 28.12.2026, 01.01.2027'den itibaren
+const KOLI={t:[[334.64,334.64,334.64,334.64,418.13],[390.23,390.23,390.23,410.6,472.37],[554.66,554.66,554.66,574.58,792.05]],f:28.77};
+const PALET=[11.38,11.55,13.48,16.04,17.64];
 const TIERS=["1-10","11-20","21-30"];
 const CZ=[
  ["İstanbul (Avrupa)","İstanbul (Anadolu)"],
@@ -318,13 +309,13 @@ const CZ=[
 const ALL=CZ.flatMap((a,z)=>a.map(n=>({n,z}))).sort((a,b)=>a.n.localeCompare(b.n,"tr"));
 
 // ---- Durum ----
-let S={mode:"koli",list:bugunListe(),city:"İstanbul (Avrupa)",div:3000,lines:[]};
+let S={mode:"koli",city:"İstanbul (Avrupa)",div:3000,lines:[]};
 let P=defaultProducts();
 // Dosyadan açılan sayfada tarayıcı kaydı bazen geç okur; o durumda sekmedeki yedek kullanılır
 let yedek=null;try{const y=(history.state||{}).desi,k=JSON.parse(localStorage.getItem("desi3")||"null");if(y&&(!k||(y.S.t||0)>(k.t||0)))yedek=y}catch(e){}
 try{const s=yedek?yedek.S:JSON.parse(localStorage.getItem("desi3")||"null");if(s)S=Object.assign(S,s)}catch(e){}
 try{const p=yedek?yedek.P:JSON.parse(localStorage.getItem("desi_urunler")||"null");if(Array.isArray(p)&&p.length)P=p}catch(e){}
-S.list=bugunListe(); // her açılışta tarihe göre geçerli liste
+delete S.list;
 if(!Array.isArray(S.lines))S.lines=[];
 if(!Array.isArray(S.plines))S.plines=[];
 const pal=()=>S.mode==="palet", LS=()=>pal()?S.plines:S.lines, U=()=>pal()?"palet":"koli";
@@ -333,7 +324,6 @@ const PALETS=[[120,100],[80,100],[120,120],[60,80]].map(([w,l],i)=>({id:"pal"+(i
 function save(){S.t=Date.now();try{history.replaceState({desi:JSON.parse(JSON.stringify({S,P}))},"")}catch(e){}try{localStorage.setItem("desi3",JSON.stringify(S));localStorage.setItem("desi_urunler",JSON.stringify(P))}catch(e){}}
 
 const zone=()=>{const c=ALL.find(c=>c.n===S.city);return c?c.z:0};
-const listKey=()=>S.list;
 const prodDesi=p=>Math.ceil(Math.max(p.w*p.l*p.h/S.div,p.kg)-1e-9);
 const dec=v=>String(v??"").replace(".",",");
 const dimTxt=p=>`${fmt(+p.w,1)}×${fmt(+p.l,1)}×${fmt(+p.h,1)} cm`;
@@ -345,13 +335,13 @@ function calc(x){
 }
 function unitPrice(b){
   if(b<=0)return 0;const z=zone();
-  if(S.mode==="palet")return b*PALET[listKey()][z];
-  const L=KOLI[listKey()];
+  if(S.mode==="palet")return b*PALET[z];
+  const L=KOLI;
   if(b<=10)return L.t[0][z];if(b<=20)return L.t[1][z];if(b<=30)return L.t[2][z];
   return L.t[2][z]+(b-30)*L.f;
 }
 function tierText(b){
-  if(S.mode==="palet")return `${b} desi × ${fmt(PALET[listKey()][zone()])} ₺`;
+  if(S.mode==="palet")return `${b} desi × ${fmt(PALET[zone()])} ₺`;
   if(b<=10)return "1-10 desi";if(b<=20)return "11-20 desi";if(b<=30)return "21-30 desi";
   return `30 + ${b-30} desi farkı`;
 }
@@ -449,7 +439,7 @@ function totals(){
   let vol=0,billed=0,kg=0,cnt=0,sum=0;const rows=[];
   LS().forEach(x=>{const c=calc(x);if(!c.vol)return;const t=unitPrice(c.billed)*c.q;
     vol+=c.vol*c.q;kg+=c.kg*c.q;cnt+=c.q;billed+=c.billed*c.q;sum+=t;rows.push({n:x.name||"Özel koli",q:c.q,b:c.billed,t})});
-  const zn=`${S.city} (${ZONES[zone()]}) · ${S.mode==="palet"?"Palet":"Koli"}, ${LISTE[S.list]}`;
+  const zn=`${S.city} (${ZONES[zone()]}) · ${S.mode==="palet"?"Palet":"Koli"}, 2027 fiyatı`;
   $("#total").innerHTML=`<div class="sub">Tahmini tutar · ${esc(zn)}</div>
     <div class="big">${tl(sum)}</div>
     <div class="grid">
@@ -476,16 +466,16 @@ function fillCities(){
   const z=zone();$("#zinfo").innerHTML=`Bölge: <b>${ZONES[z]}</b> (${ZKM[z]})`;
 }
 function renderTable(){
-  $("#tgec").textContent=LISTE[S.list]+": "+GECERLI[S.list]+".";
+  $("#tgec").textContent="2027 fiyatı, 1 Ocak 2027'den itibaren geçerli.";
   const z=zone(),hl=i=>i===z?' class="hl"':"";
-  if(S.mode==="palet"){$("#tbl").innerHTML=`<table><tr><th>Palet</th>${ZONES.map((n,i)=>`<th${hl(i)}>${n}</th>`).join("")}</tr><tr><td>Min. ATF</td>${ZONES.map((n,i)=>`<td${hl(i)}>0</td>`).join("")}</tr><tr><td>Desi farkı</td>${PALET[listKey()].map((v,i)=>`<td${hl(i)}>${fmt(v)}</td>`).join("")}</tr></table>`;return}
-  const L=KOLI[listKey()];
+  if(S.mode==="palet"){$("#tbl").innerHTML=`<table><tr><th>Palet</th>${ZONES.map((n,i)=>`<th${hl(i)}>${n}</th>`).join("")}</tr><tr><td>Min. ATF</td>${ZONES.map((n,i)=>`<td${hl(i)}>0</td>`).join("")}</tr><tr><td>Desi farkı</td>${PALET.map((v,i)=>`<td${hl(i)}>${fmt(v)}</td>`).join("")}</tr></table>`;return}
+  const L=KOLI;
   $("#tbl").innerHTML=`<table><tr><th>Koli</th>${ZONES.map((n,i)=>`<th${hl(i)}>${n}</th>`).join("")}</tr>${L.t.map((r,j)=>`<tr><td>${TIERS[j]}</td>${r.map((v,i)=>`<td${hl(i)}>${fmt(v)}</td>`).join("")}</tr>`).join("")}<tr><td>Desi farkı</td>${ZONES.map((n,i)=>`<td${hl(i)}>${fmt(L.f)}</td>`).join("")}</tr></table>`;
 }
 function renderAll(){
   document.querySelectorAll("#mode button").forEach(b=>b.classList.toggle("on",b.dataset.m===S.mode));
   
-  $("#list").value=S.list;$("#div").value=S.div;
+  $("#div").value=S.div;
   fillCities();renderProducts();renderLines();renderTable();totals();
 }
 
@@ -512,7 +502,6 @@ $("#lines").addEventListener("click",e=>{
   }
 });
 $("#mode").addEventListener("click",e=>{if(e.target.dataset.m){S.mode=e.target.dataset.m;$("#ps").value="";renderAll();save()}});
-$("#list").onchange=e=>{S.list=e.target.value;renderAll();save()};
 $("#div").onchange=e=>{S.div=+e.target.value;renderAll();save()};
 $("#city").onchange=e=>{if(e.target.value){S.city=e.target.value;renderAll();save()}};
 $("#q").oninput=()=>{const l=filteredCities();const k=fold($("#q").value.trim()),b=l.find(c=>k&&fold(c.n).startsWith(k));if(b&&!fold(S.city).startsWith(k))S.city=b.n;else if(l.length&&!l.some(c=>c.n===S.city))S.city=l[0].n;fillCities();renderLines();renderTable();totals();save()};
